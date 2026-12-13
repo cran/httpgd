@@ -6,10 +6,10 @@
 #include <R_ext/Visibility.h>
 
 // httpgd.cpp
-bool httpgd_(int devnum, std::string host, int port, bool cors, std::string token, bool silent, std::string wwwpath);
-extern "C" SEXP _httpgd_httpgd_(SEXP devnum, SEXP host, SEXP port, SEXP cors, SEXP token, SEXP silent, SEXP wwwpath) {
+bool httpgd_(int devnum, std::string host, int port, bool cors, std::string token, std::string wwwpath, std::string title, std::string web_fonts_css);
+extern "C" SEXP _httpgd_httpgd_(SEXP devnum, SEXP host, SEXP port, SEXP cors, SEXP token, SEXP wwwpath, SEXP title, SEXP web_fonts_css) {
   BEGIN_CPP11
-    return cpp11::as_sexp(httpgd_(cpp11::as_cpp<cpp11::decay_t<int>>(devnum), cpp11::as_cpp<cpp11::decay_t<std::string>>(host), cpp11::as_cpp<cpp11::decay_t<int>>(port), cpp11::as_cpp<cpp11::decay_t<bool>>(cors), cpp11::as_cpp<cpp11::decay_t<std::string>>(token), cpp11::as_cpp<cpp11::decay_t<bool>>(silent), cpp11::as_cpp<cpp11::decay_t<std::string>>(wwwpath)));
+    return cpp11::as_sexp(httpgd_(cpp11::as_cpp<cpp11::decay_t<int>>(devnum), cpp11::as_cpp<cpp11::decay_t<std::string>>(host), cpp11::as_cpp<cpp11::decay_t<int>>(port), cpp11::as_cpp<cpp11::decay_t<bool>>(cors), cpp11::as_cpp<cpp11::decay_t<std::string>>(token), cpp11::as_cpp<cpp11::decay_t<std::string>>(wwwpath), cpp11::as_cpp<cpp11::decay_t<std::string>>(title), cpp11::as_cpp<cpp11::decay_t<std::string>>(web_fonts_css)));
   END_CPP11
 }
 // httpgd.cpp
@@ -20,18 +20,35 @@ extern "C" SEXP _httpgd_httpgd_details_(SEXP devnum) {
   END_CPP11
 }
 // httpgd.cpp
+bool httpgd_title_(int devnum, std::string title);
+extern "C" SEXP _httpgd_httpgd_title_(SEXP devnum, SEXP title) {
+  BEGIN_CPP11
+    return cpp11::as_sexp(httpgd_title_(cpp11::as_cpp<cpp11::decay_t<int>>(devnum), cpp11::as_cpp<cpp11::decay_t<std::string>>(title)));
+  END_CPP11
+}
+// httpgd.cpp
 std::string httpgd_random_token_(int len);
 extern "C" SEXP _httpgd_httpgd_random_token_(SEXP len) {
   BEGIN_CPP11
     return cpp11::as_sexp(httpgd_random_token_(cpp11::as_cpp<cpp11::decay_t<int>>(len)));
   END_CPP11
 }
+// httpgd.cpp
+void httpgd_test_block_(int ms);
+extern "C" SEXP _httpgd_httpgd_test_block_(SEXP ms) {
+  BEGIN_CPP11
+    httpgd_test_block_(cpp11::as_cpp<cpp11::decay_t<int>>(ms));
+    return R_NilValue;
+  END_CPP11
+}
 
 extern "C" {
 static const R_CallMethodDef CallEntries[] = {
-    {"_httpgd_httpgd_",              (DL_FUNC) &_httpgd_httpgd_,              7},
+    {"_httpgd_httpgd_",              (DL_FUNC) &_httpgd_httpgd_,              8},
     {"_httpgd_httpgd_details_",      (DL_FUNC) &_httpgd_httpgd_details_,      1},
     {"_httpgd_httpgd_random_token_", (DL_FUNC) &_httpgd_httpgd_random_token_, 1},
+    {"_httpgd_httpgd_test_block_",   (DL_FUNC) &_httpgd_httpgd_test_block_,   1},
+    {"_httpgd_httpgd_title_",        (DL_FUNC) &_httpgd_httpgd_title_,        2},
     {NULL, NULL, 0}
 };
 }

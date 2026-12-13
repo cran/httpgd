@@ -48,8 +48,9 @@ overflow: visible;
 }
 </style>
 <style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
 pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
 .sourceCode { overflow: visible; }
 code.sourceCode > span { color: inherit; text-decoration: inherit; }
@@ -343,11 +344,11 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 <p>httpgd provides an R API and an HTTP/WebSocket API.</p>
 <div id="overview" class="section level2">
 <h2>Overview</h2>
-<table style="width:100%;">
+<table>
 <colgroup>
-<col width="35%" />
-<col width="30%" />
-<col width="35%" />
+<col width="31%" />
+<col width="29%" />
+<col width="38%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -360,57 +361,129 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 <tr class="odd">
 <td><code>hgd()</code></td>
 <td></td>
-<td>Initialize device and start server.</td>
+<td>Open the device and start the server.</td>
 </tr>
 <tr class="even">
 <td><code>hgd_close()</code></td>
 <td></td>
-<td>Helper: Close device.</td>
+<td>Close the device.</td>
 </tr>
 <tr class="odd">
 <td><code>hgd_url()</code></td>
 <td></td>
-<td>Helper: URL generation.</td>
+<td>URL of the viewer or of a plot.</td>
 </tr>
 <tr class="even">
 <td><code>hgd_browse()</code></td>
 <td></td>
-<td>Helper: Open browser.</td>
+<td>Open the viewer in a browser.</td>
+</tr>
+<tr class="odd">
+<td><code>hgd_view()</code></td>
+<td></td>
+<td>Open the viewer in the editor’s viewer.</td>
+</tr>
+<tr class="even">
+<td><code>hgd_title()</code></td>
+<td></td>
+<td>Get or set the browser tab title.</td>
+</tr>
+<tr class="odd">
+<td><code>hgd_watch()</code></td>
+<td></td>
+<td>Redraw plots when source files change.</td>
+</tr>
+<tr class="even">
+<td><a href="#server-info"><code>hgd_details()</code></a></td>
+<td><a href="#server-info"><code>/info</code></a></td>
+<td>Server details.</td>
 </tr>
 <tr class="odd">
 <td><a href="#get-state"><code>ugd_state()</code></a></td>
 <td><a href="#get-state"><code>/state</code></a></td>
-<td>Get current server state.</td>
+<td>Device state.</td>
 </tr>
 <tr class="even">
-<td><a href="#get-renderers"><code>ugd_renderers()</code></a></td>
-<td><a href="#get-renderers"><code>/renderers</code></a></td>
-<td>Get list of available renderers.</td>
+<td></td>
+<td><a href="#from-websockets"><code>/</code> (WebSocket)</a></td>
+<td>State changes.</td>
 </tr>
 <tr class="odd">
-<td><a href="#render-plot"><code>ugd_render()</code></a></td>
-<td><a href="#render-plot"><code>/plot</code></a></td>
-<td>Get rendered plot (any format).</td>
+<td><a href="#get-renderers"><code>ugd_renderers()</code></a></td>
+<td><a href="#get-renderers"><code>/renderers</code></a></td>
+<td>Available renderers.</td>
 </tr>
 <tr class="even">
+<td><a href="#render-plot"><code>ugd_render()</code></a></td>
+<td><a href="#render-plot"><code>/plot</code></a></td>
+<td>Rendered plot (any format).</td>
+</tr>
+<tr class="odd">
 <td><a href="#remove-plots"><code>ugd_clear()</code></a></td>
 <td><a href="#remove-plots"><code>/clear</code></a></td>
 <td>Remove all plots.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#remove-plots"><code>ugd_remove()</code></a></td>
 <td><a href="#remove-plots"><code>/remove</code></a></td>
 <td>Remove a single plot.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#get-static-ids"><code>ugd_id()</code></a></td>
 <td><a href="#get-static-ids"><code>/plots</code></a></td>
-<td>Get static plot IDs.</td>
+<td>Static plot IDs.</td>
+</tr>
+<tr class="even">
+<td></td>
+<td><a href="#web-fonts"><code>/fonts.css</code></a></td>
+<td>Web fonts of the plots.</td>
 </tr>
 <tr class="odd">
 <td></td>
 <td><code>/live</code></td>
-<td>Live server page.</td>
+<td>The plot viewer.</td>
+</tr>
+</tbody>
+</table>
+<p>The HTTP endpoints and the WebSocket (<code>/</code>) also answer
+under any path prefix, such as <code>/absproxy/8888/plots</code>, for
+reverse proxies that forward their prefix (see <a href="b04_remote-access.html">Remote access</a>).</p>
+<p>Every endpoint needs the <a href="#security">token</a>. Only the
+static files of the viewer (scripts, styles, icons) are served without
+it.</p>
+</div>
+<div id="status-codes" class="section level2">
+<h2>Status codes</h2>
+<table>
+<colgroup>
+<col width="5%" />
+<col width="94%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>400</code></td>
+<td>Invalid <code>width</code>, <code>height</code> or <code>zoom</code>
+(see <a href="#render-plot">Render plot</a>).</td>
+</tr>
+<tr class="even">
+<td><code>401</code></td>
+<td>Token missing or wrong.</td>
+</tr>
+<tr class="odd">
+<td><code>404</code></td>
+<td>No plot matches <code>index</code> or <code>id</code>, there are no
+plots, the renderer is unknown, or no such path.</td>
+</tr>
+<tr class="even">
+<td><code>503</code></td>
+<td>R is busy and did not take the request in time, or the device is
+closing. Try again later.</td>
 </tr>
 </tbody>
 </table>
@@ -421,8 +494,8 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 <table>
 <colgroup>
 <col width="6%" />
-<col width="4%" />
-<col width="88%" />
+<col width="6%" />
+<col width="87%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -448,16 +521,27 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 <td>Whether the device is currently active. Inactive devices cannot
 render uncached plots (e.g. at new sizes).</td>
 </tr>
+<tr class="even">
+<td><code>title</code></td>
+<td><code>string</code></td>
+<td>Browser tab title (see <code>hgd_title()</code>).</td>
+</tr>
+<tr class="odd">
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>ID of the server instance. Changes when a new server starts.</td>
+</tr>
 </tbody>
 </table>
+<p>In R, <code>ugd_state()</code> returns <code>upid</code>,
+<code>hsize</code> and <code>active</code>, and <code>client</code>
+(<code>&quot;httpgd &lt;version&gt;&quot;</code>) instead of <code>title</code>
+and <code>id</code>.</p>
 <p>State changes can be received in real time via <a href="#from-websockets">WebSockets</a>, or by polling
 <code>/state</code>.</p>
 <div id="from-r" class="section level3">
 <h3>From R</h3>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>unigd<span class="sc">::</span><span class="fu">ugd_state</span>()</span></code></pre></div>
-<p>Server connection details (<code>host</code>, <code>port</code>,
-<code>token</code>) are accessed separately via
-<code>hgd_details()</code>.</p>
 </div>
 <div id="from-http" class="section level3">
 <h3>From HTTP</h3>
@@ -487,15 +571,44 @@ alternatively.)</td>
 </div>
 <div id="from-websockets" class="section level3">
 <h3>From WebSockets</h3>
-<p>httpgd accepts WebSocket connections on the same port as the HTTP
-server. State changes are broadcast to all connected clients as
-JSON.</p>
+<p>httpgd accepts WebSocket connections at <code>/</code> on the same
+port as the HTTP server, with the token as <code>token</code> query
+parameter (<code>ws://127.0.0.1:8888/?token=...</code>). Each state
+change is sent to all connected clients as a text message with the same
+JSON as <code>/state</code>. Nothing is sent on connect, so fetch
+<code>/state</code> once after connecting. Messages from clients are
+ignored.</p>
 </div>
+</div>
+<div id="server-info" class="section level2">
+<h2>Server info</h2>
+<div id="from-r-1" class="section level3">
+<h3>From R</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">hgd_details</span>()</span></code></pre></div>
+<p>Returns <code>host</code>, <code>port</code>, <code>token</code>,
+<code>status</code> and <code>title</code>.</p>
+</div>
+<div id="from-http-1" class="section level3">
+<h3>From HTTP</h3>
+<pre><code>/info</code></pre>
+<p>Returns <code>id</code> (as in the state), <code>version</code>
+(<code>&quot;httpgd &lt;version&gt;&quot;</code>) and <code>unigd</code>
+(<code>&quot;unigd &lt;version&gt;&quot;</code>).</p>
+</div>
+</div>
+<div id="web-fonts" class="section level2">
+<h2>Web fonts</h2>
+<pre><code>/fonts.css</code></pre>
+<p>The CSS of the device’s web fonts (see the <code>web_fonts</code>
+argument of <code>hgd()</code>), for pages that put portable SVGs
+(<code>svgp</code>) into their document. Empty without web fonts.</p>
 </div>
 <div id="get-renderers" class="section level2">
-<h2>Get Renderers</h2>
-<p>httpgd can render plots to multiple formats. Available renderers
-depend on system dependencies and can be queried at runtime.</p>
+<h2>Get renderers</h2>
+<p>The available renderers depend on the system libraries unigd was
+built with. The table below is from the build that made this page;
+<code>/renderers</code> or <code>unigd::ugd_renderers()</code> lists the
+renderers on your machine.</p>
 <table>
 <colgroup>
 <col width="12%" />
@@ -600,14 +713,18 @@ SVGZs.</td>
 </tr>
 </tbody>
 </table>
-<div id="from-r-1" class="section level3">
+<div id="from-r-2" class="section level3">
 <h3>From R</h3>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>unigd<span class="sc">::</span><span class="fu">ugd_renderers</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>unigd<span class="sc">::</span><span class="fu">ugd_renderers</span>()</span></code></pre></div>
 <p>Returns a data frame.</p>
 </div>
-<div id="from-http-1" class="section level3">
+<div id="from-http-2" class="section level3">
 <h3>From HTTP</h3>
 <pre><code>/renderers</code></pre>
+<p>Returns <code>{&quot;renderers&quot;: [...]}</code>, one object per renderer
+with <code>id</code>, <code>mime</code>, <code>ext</code>,
+<code>name</code>, <code>type</code>, <code>bin</code> and
+<code>descr</code>.</p>
 <table>
 <colgroup>
 <col width="7%" />
@@ -637,15 +754,16 @@ alternatively.)</td>
 <p>Plots can be rendered from both R and HTTP. httpgd caches the plot at
 the last requested size, so repeated calls with the same dimensions are
 fast.</p>
-<div id="from-r-2" class="section level3">
+<div id="from-r-3" class="section level3">
 <h3>From R</h3>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>unigd<span class="sc">::</span><span class="fu">ugd_render</span>(<span class="at">page =</span> <span class="dv">3</span>, <span class="at">width =</span> <span class="dv">800</span>, <span class="at">height =</span> <span class="dv">600</span>)</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>unigd<span class="sc">::</span><span class="fu">ugd_render</span>() <span class="co"># last plot, cached size</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>unigd<span class="sc">::</span><span class="fu">ugd_render</span>(<span class="at">page =</span> <span class="dv">3</span>, <span class="at">width =</span> <span class="dv">800</span>, <span class="at">height =</span> <span class="dv">600</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>unigd<span class="sc">::</span><span class="fu">ugd_render</span>() <span class="co"># last plot, cached size</span></span></code></pre></div>
 <p><code>page</code> accepts a plot index or a static plot ID (see
-<code>ugd_id()</code>). Returns the plot as a string; use the
-<code>file</code> parameter to save directly to disk.</p>
+<code>ugd_id()</code>). <code>as</code> names the renderer. Returns a
+string for text formats and a raw vector for binary ones;
+<code>unigd::ugd_save()</code> writes the plot to a file.</p>
 </div>
-<div id="from-http-2" class="section level3">
+<div id="from-http-3" class="section level3">
 <h3>From HTTP</h3>
 <pre><code>/plot?index=2&amp;width=800&amp;height=600</code></pre>
 <table>
@@ -690,8 +808,18 @@ fast.</p>
 </tr>
 <tr class="even">
 <td><code>renderer</code></td>
-<td>Renderer.</td>
+<td>Renderer, or <code>auto</code>.</td>
 <td><code>svg</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>inline</code></td>
+<td><code>true</code>: <code>auto</code> uses <code>svgp</code>.</td>
+<td><code>false</code>.</td>
+</tr>
+<tr class="even">
+<td><code>download</code></td>
+<td>File name.</td>
+<td>(Sent as an attachment with this name when set.)</td>
 </tr>
 <tr class="odd">
 <td><code>token</code></td>
@@ -701,19 +829,40 @@ alternatively.)</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Note:</strong> The HTTP API uses 0-based indexing, the R API
-uses 1-based indexing. The first plot is <code>/plot?index=0</code> in
-HTTP and <code>ugd_render(page = 1)</code> in R.</p>
+<p>A new size needs R to replay the plot. A plot R cannot replay
+(recorded with <code>dev.control(&quot;inhibit&quot;)</code>, or being drawn at
+the moment) comes at its stored size, and if R does not start the replay
+within 1.5 seconds, or too many requests wait for R already, the stored
+plot is returned (503 with <code>download</code>). Responses at a size
+other than the requested one have
+<code>Cache-Control: no-store</code>.</p>
+<p>The response has the renderer in the <code>X-Httpgd-Renderer</code>
+header and its MIME type in <code>Content-Type</code>.</p>
+<p><code>width</code> and <code>height</code> must be 1 to 10000 pixels,
+at most 50 megapixels together, and <code>zoom</code> 0.01 to 100; other
+values give 400. An <code>index</code> or <code>id</code> that matches
+no plot gives 404.</p>
+<p><code>renderer=auto</code> picks <code>png</code> or <code>svg</code>
+(<code>svgp</code> with <code>inline=true</code>) per plot, whichever a
+browser shows faster. It counts what the plot draws against its size in
+pixels, and keeps its choice while a plot grows, so a plot that R draws
+in steps switches at most once. <code>auto</code> is not listed in
+<code>/renderers</code>; without a <code>png</code> renderer it always
+gives SVG.</p>
+<p>The HTTP API uses 0-based indexing, the R API 1-based indexing. The
+first plot is <code>/plot?index=0</code> in HTTP and
+<code>ugd_render(page = 1)</code> in R. Negative indices count from the
+end: <code>index=-1</code> is the newest plot.</p>
 </div>
 </div>
 <div id="remove-plots" class="section level2">
 <h2>Remove plots</h2>
-<div id="from-r-3" class="section level3">
+<div id="from-r-4" class="section level3">
 <h3>From R</h3>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>unigd<span class="sc">::</span><span class="fu">ugd_remove</span>(<span class="at">page =</span> <span class="dv">2</span>)</span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>unigd<span class="sc">::</span><span class="fu">ugd_clear</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>unigd<span class="sc">::</span><span class="fu">ugd_remove</span>(<span class="at">page =</span> <span class="dv">2</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>unigd<span class="sc">::</span><span class="fu">ugd_clear</span>()</span></code></pre></div>
 </div>
-<div id="from-http-3" class="section level3">
+<div id="from-http-4" class="section level3">
 <h3>From HTTP</h3>
 <pre><code>/remove?index=2
 /clear</code></pre>
@@ -734,12 +883,12 @@ HTTP and <code>ugd_render(page = 1)</code> in R.</p>
 <tr class="odd">
 <td><code>index</code></td>
 <td>Plot history index.</td>
-<td>Newest plot.</td>
+<td>(<code>index</code> or <code>id</code> is required.)</td>
 </tr>
 <tr class="even">
 <td><code>id</code></td>
 <td>Static plot ID.</td>
-<td><code>index</code> will be used.</td>
+<td>(<code>index</code> or <code>id</code> is required.)</td>
 </tr>
 <tr class="odd">
 <td><code>token</code></td>
@@ -749,6 +898,8 @@ alternatively.)</td>
 </tr>
 </tbody>
 </table>
+<p><code>/remove</code> without <code>index</code> or <code>id</code>,
+or with one that matches no plot, returns 404. Both return the new <a href="#get-state">state</a>.</p>
 </div>
 </div>
 <div id="get-static-ids" class="section level2">
@@ -756,14 +907,14 @@ alternatively.)</td>
 <p>Plot indices shift when earlier plots are removed. Each plot is also
 assigned a static ID that remains stable. All APIs that access
 individual plots accept static IDs as an alternative to indices.</p>
-<div id="from-r-4" class="section level3">
+<div id="from-r-5" class="section level3">
 <h3>From R</h3>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>unigd<span class="sc">::</span><span class="fu">ugd_id</span>(<span class="at">index =</span> <span class="dv">2</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>unigd<span class="sc">::</span><span class="fu">ugd_id</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>unigd<span class="sc">::</span><span class="fu">ugd_id</span>(<span class="at">index =</span> <span class="dv">2</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>unigd<span class="sc">::</span><span class="fu">ugd_id</span>()</span></code></pre></div>
 <p>Use the <code>limit</code> parameter to obtain multiple plot IDs at
 once.</p>
 </div>
-<div id="from-http-4" class="section level3">
+<div id="from-http-5" class="section level3">
 <h3>From HTTP</h3>
 <pre><code>/plots?index=2
 /plots</code></pre>
@@ -784,12 +935,12 @@ once.</p>
 <tr class="odd">
 <td><code>index</code></td>
 <td>Plot history index.</td>
-<td>Newest plot.</td>
+<td><code>0</code> (first plot).</td>
 </tr>
 <tr class="even">
 <td><code>limit</code></td>
 <td>Number of subsequent plot IDs.</td>
-<td>1</td>
+<td>All.</td>
 </tr>
 <tr class="odd">
 <td><code>token</code></td>
@@ -799,22 +950,18 @@ alternatively.)</td>
 </tr>
 </tbody>
 </table>
-<p>The <code>limit</code> parameter supports pagination. The JSON
-response includes the current <a href="#get-state">state</a> for
-synchronization checks.</p>
+<p>Without parameters, <code>/plots</code> returns all plots. The
+<code>limit</code> parameter supports pagination. The response has the
+current <a href="#get-state">state</a> for synchronization checks, and
+the IDs as strings:</p>
+<pre><code>{&quot;plots&quot;: [{&quot;id&quot;: &quot;0&quot;}, {&quot;id&quot;: &quot;1&quot;}], &quot;state&quot;: {&quot;upid&quot;: 4, &quot;hsize&quot;: 2, ...}}</code></pre>
 </div>
 </div>
 <div id="security" class="section level2">
 <h2>Security</h2>
-<p>By default, <code>hgd()</code> generates a random 8-character
-alphanumeric token. Every API request must include this token as a
-header (<code>X-HTTPGD-TOKEN</code>) or query parameter
-(<code>?token=...</code>).</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">hgd</span>(<span class="at">token =</span> <span class="st">&quot;secret&quot;</span>)  <span class="co"># fixed token</span></span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">hgd</span>(<span class="at">token =</span> <span class="dv">16</span>)        <span class="co"># random token of length 16</span></span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="fu">hgd</span>(<span class="at">token =</span> <span class="cn">FALSE</span>)     <span class="co"># disable token</span></span></code></pre></div>
-<p>CORS is off by default but can be enabled:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">hgd</span>(<span class="at">cors =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<p>Every request needs the token, as <code>X-HTTPGD-TOKEN</code> header
+or <code>token</code> query parameter; <a href="b04_remote-access.html">Remote access</a> covers the token, CORS
+and network setups.</p>
 </div>
 
 

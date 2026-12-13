@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Remote access</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Remote access</h1>
+
+
+
+<p>By default <code>hgd()</code> listens on <code>127.0.0.1</code>, so
+only the machine running R can reach it. It picks a free port and
+requires a random token. This article shows how to view the plots from
+another machine: over SSH, through a reverse proxy, or through the port
+forwarding of an editor.</p>
+<p>The code below starts servers and is not run when this article is
+built.</p>
+<div id="host-port-and-token" class="section level2">
+<h2>Host, port and token</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">hgd</span>(<span class="at">host =</span> <span class="st">&quot;127.0.0.1&quot;</span>, <span class="at">port =</span> <span class="dv">8888</span>, <span class="at">token =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<ul>
+<li><code>host</code> is the address the server listens on. The default
+<code>&quot;127.0.0.1&quot;</code> only accepts connections from the same machine.
+<code>&quot;0.0.0.0&quot;</code> listens on all network interfaces.</li>
+<li><code>port</code> defaults to <code>0</code>, which picks a free
+port. Set a fixed port when it has to match an SSH or proxy
+configuration.</li>
+<li><code>token = TRUE</code> (the default) generates a random
+16-character token. A string sets a fixed token, a number generates a
+random token of that length, and <code>FALSE</code> turns the token
+off.</li>
+</ul>
+<p>The defaults can also be set as options, for example in
+<code>.Rprofile</code>:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">options</span>(<span class="at">httpgd.host =</span> <span class="st">&quot;127.0.0.1&quot;</span>, <span class="at">httpgd.port =</span> <span class="dv">8888</span>)</span></code></pre></div>
+<p><code>hgd()</code> prints the viewer URL, which includes the token.
+With <code>host = &quot;0.0.0.0&quot;</code> it prints one URL with
+<code>127.0.0.1</code> and one with the machine name.
+<code>hgd_url()</code> returns the URL again, and
+<code>hgd_details()</code> returns host, port and token:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">hgd_url</span>()</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;http://127.0.0.1:8888/live?token=kW2nT9T6G8WFxgXF&quot;</span></span></code></pre></div>
+<p>The viewer page, the API and the WebSocket all require the token,
+either as <code>token</code> query parameter or as
+<code>X-HTTPGD-TOKEN</code> header. Only the static files of the viewer
+(scripts, styles, icons) are served without it.</p>
+<p>When the browser reaches the server under another address,
+<code>host</code> and <code>port</code> of <code>hgd_url()</code>
+replace the ones in the URL:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">hgd_url</span>(<span class="at">host =</span> <span class="st">&quot;localhost&quot;</span>, <span class="at">port =</span> <span class="dv">9000</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;http://localhost:9000/live?token=kW2nT9T6G8WFxgXF&quot;</span></span></code></pre></div>
+</div>
+<div id="security" class="section level2">
+<h2>Security</h2>
+<p>httpgd is a development tool.</p>
+<ul>
+<li>Keep the default <code>host = &quot;127.0.0.1&quot;</code> where you can, and
+connect through SSH or a proxy as described below. Listen on
+<code>&quot;0.0.0.0&quot;</code> only in trusted networks.</li>
+<li>Keep the token on. On a shared server, every user of the machine can
+connect to ports on <code>127.0.0.1</code>; the token is what keeps them
+out.</li>
+<li>httpgd serves plain HTTP. The token travels unencrypted as part of
+the URL and ends up in browser history and proxy logs. Use SSH or a
+reverse proxy with TLS across networks you do not trust.</li>
+<li>CORS is off by default (<code>cors = FALSE</code>): the server sends
+no CORS headers, so web pages from other origins cannot read its
+responses. <code>hgd(cors = TRUE)</code> sends
+<code>Access-Control-Allow-Origin: *</code>. Enable it only if a page
+from another origin needs the API (see <a href="#the-hgd-url-parameter">The <code>hgd</code> URL parameter</a>);
+the token is still required.</li>
+</ul>
+</div>
+<div id="ssh-port-forwarding" class="section level2">
+<h2>SSH port forwarding</h2>
+<p>This is the usual setup when R runs on a remote server you log into
+with SSH. Forward a local port to the httpgd port on the server:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-L</span> 8888:127.0.0.1:8888 user@server</span></code></pre></div>
+<p>Then start httpgd on that port in R on the server:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">hgd</span>(<span class="at">port =</span> <span class="dv">8888</span>)</span></code></pre></div>
+<p>Open the printed URL
+(<code>http://127.0.0.1:8888/live?token=...</code>) in your local
+browser. SSH encrypts the connection, and httpgd keeps listening on
+<code>127.0.0.1</code> only. If the local port is different
+(<code>ssh -L 9000:127.0.0.1:8888 user@server</code>),
+<code>hgd_url(port = 9000)</code> gives the local URL.</p>
+<p>With the default <code>port = 0</code> the port is only known after
+the server has started. Print the matching command and run it in a
+second terminal; <code>-N</code> forwards the port without opening a
+shell:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">hgd</span>()</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">sprintf</span>(<span class="st">&quot;ssh -N -L %1$s:127.0.0.1:%1$s user@server&quot;</span>, <span class="fu">hgd_details</span>()<span class="sc">$</span>port)</span></code></pre></div>
+<p>To forward the port on every login, add it to
+<code>~/.ssh/config</code>:</p>
+<pre><code>Host myserver
+  HostName server.example.com
+  LocalForward 8888 127.0.0.1:8888</code></pre>
+<p>Editors with remote development, such as VS Code with Remote-SSH or
+Dev Containers, forward ports the same way (see their “Ports” view). For
+plots inside VS Code, see <a href="b01_editors.html#vs-code">Editors and
+containers</a>.</p>
+</div>
+<div id="reverse-proxies" class="section level2">
+<h2>Reverse proxies</h2>
+<p>The viewer finds the server relative to the address it was loaded
+from, including the path, so it works behind a reverse proxy that serves
+httpgd under a path prefix. The proxy only has to forward requests to
+the httpgd port. It may strip the prefix (a request for
+<code>https://example.com/httpgd/live</code> reaches httpgd as
+<code>/live</code>) or keep it (<code>/httpgd/live</code>); httpgd needs
+no setting for either. Proxy rules cannot block single endpoints,
+because httpgd routes any path by its last segment (<code>/clear</code>
+is also <code>/anything/clear</code>). Access is controlled by the
+token.</p>
+<p>The WebSocket uses the same prefix
+(<code>wss://example.com/httpgd/</code>). If the proxy forwards
+WebSocket upgrades, the viewer gets updates over it; otherwise it falls
+back to polling (see <a href="#websockets-and-polling">WebSockets and
+polling</a>).</p>
+<p>If <code>host</code> is a base URL with scheme and path,
+<code>hgd_url()</code> builds the link through the proxy and adds no
+port:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">hgd_url</span>(<span class="at">host =</span> <span class="st">&quot;https://example.com/httpgd&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;https://example.com/httpgd/live?token=kW2nT9T6G8WFxgXF&quot;</span></span></code></pre></div>
+<div id="tls-with-nginx-or-caddy" class="section level3">
+<h3>TLS with nginx or Caddy</h3>
+<p>Keep httpgd on <code>127.0.0.1</code> (here with
+<code>hgd(port = 8888)</code>) and let the proxy handle TLS.</p>
+<p>With nginx, the <code>Upgrade</code> and <code>Connection</code>
+headers forward WebSockets. The trailing <code>/</code> in
+<code>proxy_pass</code> strips the <code>/httpgd/</code> prefix; without
+it the prefix is kept, which works as well:</p>
+<pre class="nginx"><code>location /httpgd/ {
+    proxy_pass http://127.0.0.1:8888/;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection &quot;upgrade&quot;;
+}</code></pre>
+<p>nginx closes WebSocket connections that see no traffic for
+<code>proxy_read_timeout</code> (60 seconds by default). The viewer
+reconnects on its own; raise the timeout to avoid it.</p>
+<p>With Caddy, <code>handle_path</code> strips the prefix. Caddy obtains
+TLS certificates and forwards WebSockets without further
+configuration:</p>
+<pre><code>example.com {
+    handle_path /httpgd/* {
+        reverse_proxy 127.0.0.1:8888
+    }
+}</code></pre>
+<p>In both cases the viewer is at
+<code>hgd_url(host = &quot;https://example.com/httpgd&quot;)</code>. The token is
+the only access control of httpgd itself; the proxy can add its own
+authentication in front of it.</p>
+</div>
+<div id="editor-and-notebook-proxies" class="section level3">
+<h3>Editor and notebook proxies</h3>
+<p>Browser-based editors and notebook servers often include a proxy for
+ports on the server. httpgd works behind them with or without path
+prefix. For example, with <code>hgd(port = 8889)</code>:</p>
+<ul>
+<li>code-server:
+<code>https://&lt;code-server&gt;/proxy/8889/live?token=...</code> or
+<code>https://&lt;code-server&gt;/absproxy/8889/live?token=...</code>,
+which
+<code>hgd_url(host = &quot;https://&lt;code-server&gt;/absproxy/8889&quot;)</code>
+returns.</li>
+<li>JupyterHub with <code>jupyter-server-proxy</code>:
+<code>https://&lt;hub&gt;/user/&lt;name&gt;/proxy/8889/live?token=...</code>
+or
+<code>https://&lt;hub&gt;/user/&lt;name&gt;/proxy/absolute/8889/live?token=...</code>.</li>
+</ul>
+<p>In RStudio Server, <code>hgd_view()</code> opens the viewer in the
+Viewer pane, which RStudio serves under a path prefix of its own (see <a href="b01_editors.html#positron-and-rstudio">Editors and
+containers</a>).</p>
+</div>
+</div>
+<div id="the-hgd-url-parameter" class="section level2">
+<h2>The <code>hgd</code> URL parameter</h2>
+<p>A viewer page served by httpgd, directly or through a proxy, always
+reaches its server at the page address. The <code>hgd</code> query
+parameter is for pages that are not served by httpgd, for example an
+editor that loads the viewer from somewhere else. It names the server as
+<code>host:port</code>, optionally followed by a path prefix, or as a
+full URL with <code>http://</code>, <code>https://</code>,
+<code>ws://</code> or <code>wss://</code>:</p>
+<pre><code>/live?hgd=127.0.0.1:8888&amp;token=...
+/live?hgd=https://example.com/httpgd&amp;token=...</code></pre>
+<p>Without a scheme, the scheme of the page is used. The viewer tries
+the page address first and uses <code>hgd</code> only if no httpgd
+server answers there. A <code>hgd</code> value that does not fit the
+browser, such as <code>127.0.0.1</code> in a proxied viewer, is
+therefore harmless.</p>
+<p><code>hgd_url(explicit = TRUE)</code> adds the parameter, and
+<code>hgd_view()</code> always does:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">hgd_url</span>(<span class="at">explicit =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;http://127.0.0.1:8888/live?hgd=127.0.0.1%3A8888&amp;token=kW2nT9T6G8WFxgXF&quot;</span></span></code></pre></div>
+<p>If the page that uses <code>hgd</code> comes from another origin than
+the server, the browser only lets it read the API with
+<code>hgd(cors = TRUE)</code>.</p>
+</div>
+<div id="websockets-and-polling" class="section level2">
+<h2>WebSockets and polling</h2>
+<p>The viewer receives updates over a WebSocket at the root of the
+server address, or at the prefix behind a proxy. If the WebSocket fails
+while plain HTTP still answers, for example behind a proxy that does not
+forward WebSockets, the viewer switches to polling after three failed
+attempts and tries the WebSocket again every 5 minutes. When the
+WebSocket is known not to work, add <code>ws=0</code> to poll from the
+start:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">hgd_url</span>(<span class="at">ws =</span> <span class="dv">0</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;http://127.0.0.1:8888/live?ws=0&amp;token=kW2nT9T6G8WFxgXF&quot;</span></span></code></pre></div>
+<p><code>websockets=0</code> works as well.</p>
+</div>
+<div id="fonts" class="section level2">
+<h2>Fonts</h2>
+<p>Plots name their fonts but do not contain them, so the browser draws
+text with its own font of that name. When R runs on another machine, the
+browser may not have the font and uses a fallback, so text looks
+different and may not fit its space. The <code>web_fonts</code> argument
+of <code>hgd()</code> adds web fonts to the plots, and takes the same
+values as in <code>unigd::ugd()</code>, for example a URL from Google
+Fonts:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">hgd</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="at">system_fonts =</span> <span class="fu">list</span>(<span class="at">sans =</span> <span class="st">&quot;Roboto&quot;</span>),</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="at">web_fonts =</span> <span class="st">&quot;https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&quot;</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>)</span></code></pre></div>
+<p>The plots name the font that R measured the text with, so the font
+must also be available to R (here installed, and selected for
+<code>&quot;sans&quot;</code> with <code>system_fonts</code>). Font family names
+in <code>web_fonts</code> are looked up online once, when the device
+opens.</p>
+<p>With web fonts the viewer puts the plot into the page instead of
+showing it as an image, because images cannot load fonts from URLs. Very
+large plots make the viewer slower this way. Thumbnails, the export
+preview and PNGs made in the browser (copy, download PNG) still use the
+browser’s fonts. SVG exports carry the web fonts; portable SVGs
+(<code>svgp</code>, <code>svgzp</code>) do not.</p>
+<p>A browser without access to the font URLs, for example without
+internet access, needs the fonts embedded. With
+<code>repositories = NULL</code>,
+<code>systemfonts::fonts_as_import()</code> embeds fonts as R finds
+them, here the regular and bold faces of the family that R uses for
+<code>&quot;sans&quot;</code>:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>sans <span class="ot">&lt;-</span> systemfonts<span class="sc">::</span><span class="fu">font_info</span>(<span class="st">&quot;sans&quot;</span>)<span class="sc">$</span>family</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="fu">hgd</span>(<span class="at">web_fonts =</span> systemfonts<span class="sc">::</span><span class="fu">fonts_as_import</span>(</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="fu">c</span>(sans, sans), <span class="at">weight =</span> <span class="fu">c</span>(<span class="st">&quot;normal&quot;</span>, <span class="st">&quot;bold&quot;</span>), <span class="at">repositories =</span> <span class="cn">NULL</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>))</span></code></pre></div>
+<p>Embedded fonts are part of every SVG the server sends, a third larger
+than the font files as they are base64 encoded: regular and bold Arial
+add about 2.7 MB to each thumbnail and SVG download, but not to the plot
+in the viewer. Alternatively, install the fonts that the plots use (see
+<code>systemfonts::font_info(&quot;sans&quot;)</code>) on the computer that runs
+the browser.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

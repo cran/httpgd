@@ -31,8 +31,13 @@ namespace crow
         {
             HTTPParser* self = static_cast<HTTPParser*>(self_);
             self->req.raw_url.insert(self->req.raw_url.end(), at, at + length);
+            // httpgd patch: on_url also fires with a partial URL at the end of
+            // each read. Route only the complete URL; qs_point is relative to
+            // the read the '?' was in, so find it in raw_url instead.
+            if (self->state != s_req_http_start && self->state != s_req_line_almost_done && self->state != s_header_field_start)
+                return 0;
             self->req.url_params = query_string(self->req.raw_url);
-            self->req.url = self->req.raw_url.substr(0, self->qs_point != 0 ? self->qs_point : std::string::npos);
+            self->req.url = self->req.raw_url.substr(0, self->req.raw_url.find('?'));
 
             self->process_url();
 
@@ -97,7 +102,9 @@ namespace crow
 
             self->message_complete = true;
             self->process_message();
-            return 0;
+            // httpgd patch: stop parsing at a pending response, see
+            // Connection::response_pending().
+            return self->handler_->response_pending() ? 1 : 0;
         }
         HTTPParser(Handler* handler):
           http_parser(),
@@ -125,6 +132,15 @@ namespace crow
             };
 
             int nparsed = http_parser_execute(this, &settings_, buffer, length);
+            if (http_errno == CHPE_CB_message_complete && handler_->response_pending())
+            {
+                // httpgd patch: stopped by on_message_complete(), not an error.
+                // The rest (pipelined requests) is parsed by feed_rest().
+                http_errno = CHPE_OK;
+                rest_ = buffer + nparsed;
+                rest_length_ = length - nparsed;
+                return true;
+            }
             if (http_errno != CHPE_OK)
             {
                 return false;
@@ -135,6 +151,16 @@ namespace crow
         bool done()
         {
             return feed(nullptr, 0);
+        }
+
+        /// httpgd patch: parse what feed() left after a stop. The buffer
+        /// passed to feed() must be unchanged.
+        bool feed_rest()
+        {
+            const char* rest = rest_;
+            const int length = rest_length_;
+            rest_length_ = 0;
+            return length == 0 || feed(rest, length);
         }
 
         void clear()
@@ -192,6 +218,8 @@ namespace crow
         bool message_complete = false;
         std::string header_field;
         std::string header_value;
+        const char* rest_ = nullptr; // httpgd patch, see feed_rest()
+        int rest_length_ = 0;
 
         Handler* handler_; ///< This is currently an HTTP connection object (\ref crow.Connection).
     };

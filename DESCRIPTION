@@ -1,35 +1,56 @@
 Package: httpgd
 Type: Package
 Title: A 'HTTP' Server Graphics Device
-Version: 2.1.4
+Version: 3.0.0
 Authors@R: 
     c(
       person(given = "Florian", family = "Rupprecht", email = "floruppr@gmail.com", role = c("aut", "cre"), comment = c(ORCID = "0000-0002-1795-8624")),
       person(given = "Kun", family = "Ren", role = "ctb", email = "mail@renkun.me"),
-      person("Jeroen", "Ooms", role = c("ctb"), email = "jeroen@berkeley.edu", comment = c(ORCID = "0000-0002-4035-0289"))
+      person("Jeroen", "Ooms", role = c("ctb"), email = "jeroen@berkeley.edu", comment = c(ORCID = "0000-0002-4035-0289")),
+      person(given = "Bill", family = "Evans", role = "ctb", email = "Bill@8PawExpress.com"),
+      person("ipkn", role = "cph", comment = "Crow web framework in src/lib/crow"),
+      person("CrowCpp", role = "cph", comment = "Crow web framework in src/lib/crow"),
+      person("Joyent, Inc. and other Node contributors", role = "cph",
+             comment = "http-parser in src/lib/crow/http_parser_merged.h"),
+      person("Saurav", "Mohapatra", role = "cph",
+             comment = "TinySHA1 in src/lib/crow/TinySHA1.hpp"),
+      person("Andy", "Tompkins", role = "cph",
+             comment = "Boost.Uuid SHA-1, the basis of src/lib/crow/TinySHA1.hpp"),
+      person("Authors of the plot viewer's JavaScript libraries", role = "cph",
+             comment = "inst/www, see LICENSE.note")
     )
-Description: A graphics device for R that is accessible via network protocols.
-    This package was created to make it easier to embed live R graphics in 
-    integrated development environments and other applications.
-    The included 'HTML/JavaScript' client (plot viewer) aims to provide a better overall user experience when dealing with R graphics.
-    The device asynchronously serves graphics via 'HTTP' and 'WebSockets'.
+Description: A graphics device that serves plots over 'HTTP' and
+    'WebSockets', with a browser-based plot viewer. Plots update live, are
+    redrawn at the size of the viewer and can be exported in several formats.
+    Made for embedding live R graphics in editors and other applications.
 License: GPL (>= 2)
-Depends: R (>= 4.2.0)
-Imports: unigd (>= 0.2.0)
-LinkingTo: unigd, cpp11 (>= 0.2.4), AsioHeaders (>= 1.28.2)
-Suggests: testthat, xml2 (>= 1.0.0), knitr, rmarkdown, covr, future,
-        httr, jsonlite
+SystemRequirements: C++20
+Depends: R (>= 4.3.0)
+Imports: unigd (>= 1.0.0)
+LinkingTo: unigd (>= 1.0.0), cpp11 (>= 0.5.4), AsioHeaders (>= 1.28.2)
+Suggests: testthat, xml2 (>= 1.0.0), knitr, rmarkdown, future (>=
+        1.40.0), httr, jsonlite
 RoxygenNote: 7.3.3
 Encoding: UTF-8
 URL: https://github.com/nx10/httpgd, https://nx10.dev/httpgd/
 BugReports: https://github.com/nx10/httpgd/issues
 VignetteBuilder: knitr
 NeedsCompilation: yes
-Packaged: 2026-02-27 17:56:38 UTC; runner
+Packaged: 2026-12-13 21:31:41 UTC; runner
 Author: Florian Rupprecht [aut, cre] (ORCID:
     <https://orcid.org/0000-0002-1795-8624>),
   Kun Ren [ctb],
-  Jeroen Ooms [ctb] (ORCID: <https://orcid.org/0000-0002-4035-0289>)
+  Jeroen Ooms [ctb] (ORCID: <https://orcid.org/0000-0002-4035-0289>),
+  Bill Evans [ctb],
+  ipkn [cph] (Crow web framework in src/lib/crow),
+  CrowCpp [cph] (Crow web framework in src/lib/crow),
+  Joyent, Inc. and other Node contributors [cph] (http-parser in
+    src/lib/crow/http_parser_merged.h),
+  Saurav Mohapatra [cph] (TinySHA1 in src/lib/crow/TinySHA1.hpp),
+  Andy Tompkins [cph] (Boost.Uuid SHA-1, the basis of
+    src/lib/crow/TinySHA1.hpp),
+  Authors of the plot viewer's JavaScript libraries [cph] (inst/www, see
+    LICENSE.note)
 Maintainer: Florian Rupprecht <floruppr@gmail.com>
 Repository: CRAN
-Date/Publication: 2026-03-04 10:20:08 UTC
+Date/Publication: 2026-12-13 21:50:02 UTC

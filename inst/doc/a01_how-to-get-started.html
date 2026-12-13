@@ -48,8 +48,9 @@ overflow: visible;
 }
 </style>
 <style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
 pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
 .sourceCode { overflow: visible; }
 code.sourceCode > span { color: inherit; text-decoration: inherit; }
@@ -340,19 +341,36 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 
 
+<div id="installation" class="section level2">
+<h2>Installation</h2>
+<p>Install from CRAN:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;httpgd&quot;</span>)</span></code></pre></div>
+<p>With conda: <code>conda install -c conda-forge r-httpgd</code>.</p>
+<p>Or install the development version from R-universe (binaries for
+Windows and macOS):</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;httpgd&quot;</span>, <span class="at">repos =</span> <span class="fu">c</span>(<span class="st">&quot;https://nx10.r-universe.dev&quot;</span>, <span class="st">&quot;https://cloud.r-project.org&quot;</span>))</span></code></pre></div>
+<p>or build it from GitHub:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;nx10/httpgd&quot;</span>)</span></code></pre></div>
+<p>httpgd needs R &gt;= 4.3.0, and a C++20 compiler to install from
+source. For the system libraries that unigd needs, see the <a href="https://nx10.dev/unigd/articles/a00_installation.html#system-requirements"><code>unigd</code>
+system requirements</a>.</p>
+</div>
+<div id="usage" class="section level2">
+<h2>Usage</h2>
 <p>Start the device:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(httpgd)</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">hgd</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">library</span>(httpgd)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">hgd</span>()</span></code></pre></div>
 <p>Open the displayed URL in a browser, or call
 <code>hgd_browse()</code> to open one automatically.</p>
-<p>Any plotting code will work:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">3</span> <span class="sc">*</span> pi, <span class="at">by =</span> <span class="fl">0.1</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">plot</span>(x, <span class="fu">sin</span>(x), <span class="at">type =</span> <span class="st">&quot;l&quot;</span>)</span></code></pre></div>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">ggplot</span>(mpg, <span class="fu">aes</span>(displ, hwy, <span class="at">colour =</span> class)) <span class="sc">+</span></span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code></pre></div>
+<p>Any plotting code works:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">3</span> <span class="sc">*</span> pi, <span class="at">by =</span> <span class="fl">0.1</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">plot</span>(x, <span class="fu">sin</span>(x), <span class="at">type =</span> <span class="st">&quot;l&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">ggplot</span>(mpg, <span class="fu">aes</span>(displ, hwy, <span class="at">colour =</span> class)) <span class="sc">+</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code></pre></div>
 <p>Close the device when done:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">dev.off</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">dev.off</span>()</span></code></pre></div>
+</div>
 <div id="keyboard-shortcuts" class="section level2">
 <h2>Keyboard shortcuts</h2>
 <table>
@@ -374,7 +392,7 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 </tr>
 <tr class="even">
 <td align="center"><kbd>+</kbd> / <kbd>-</kbd></td>
-<td>Zoom in and out.</td>
+<td>Zoom in and out (<kbd>=</kbd> also zooms in).</td>
 </tr>
 <tr class="odd">
 <td align="center"><kbd>0</kbd></td>
@@ -408,10 +426,34 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 <td align="center"><kbd>H</kbd></td>
 <td>Toggle plot history (sidebar).</td>
 </tr>
+<tr class="odd">
+<td align="center"><kbd>E</kbd></td>
+<td>Open the export dialog.</td>
+</tr>
+<tr class="even">
+<td align="center"><kbd>T</kbd></td>
+<td>Toggle light and dark theme.</td>
+</tr>
+<tr class="odd">
+<td align="center"><kbd>?</kbd></td>
+<td>Show the keyboard shortcuts.</td>
+</tr>
 </tbody>
 </table>
+</div>
+<div id="svg-or-png" class="section level2">
+<h2>SVG or PNG</h2>
+<p>The viewer shows each plot as SVG or PNG, whichever your browser
+shows faster: SVG for most plots, PNG for plots with many thousands of
+elements. Downloads and the export dialog always give the format they
+name. To always see one format, add <code>renderer=svg</code> or
+<code>renderer=png</code> to the viewer URL, for example
+<code>hgd_browse(renderer = &quot;svg&quot;)</code>.</p>
 <p>For more on rendering and output formats, see the <a href="https://nx10.dev/unigd/articles/b00_guide.html"><code>unigd</code>
 plotting guide</a>.</p>
+<p>To use httpgd in an editor, a Jupyter notebook or a container, or
+with an AI agent, see <a href="b01_editors.html">Editors and
+containers</a>. To view plots from another machine, see <a href="b04_remote-access.html">Remote access</a>.</p>
 </div>
 
 

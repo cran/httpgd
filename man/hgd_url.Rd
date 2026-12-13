@@ -16,40 +16,56 @@ hgd_url(
 }
 \arguments{
 \item{endpoint}{API endpoint. The default, \code{"live"} is the HTML/JS
-plot viewer. Can be set to a numeric plot index or plot ID
-(see \code{\link[unigd:ugd_id]{unigd::ugd_id()}}) to obtain the direct URL to the SVG.}
+plot viewer. Can be set to a numeric plot index (1-based, \code{0} is the
+last plot, as in \code{\link[unigd:ugd_id]{unigd::ugd_id()}}) or a plot ID returned by
+\code{\link[unigd:ugd_id]{unigd::ugd_id()}} to obtain the direct URL to the rendered plot
+(SVG unless a \code{renderer} query parameter is given). An index or ID
+that matches no plot gives a URL that returns 404.}
 
 \item{which}{Which device (ID).}
 
-\item{host}{Replaces hostname.}
+\item{host}{Replaces hostname. Can also be a base URL with scheme and
+optional path prefix (for example \code{"https://example.com/proxy/8888"}) to
+link to a server behind a reverse proxy; \code{port} is then not added.}
 
 \item{port}{Replaces port.}
 
-\item{explicit}{Ads \code{hgd={host}:{port}} query parameter. Needed for host
-resolution in some editors.}
+\item{explicit}{Adds a \code{hgd={host}:{port}} query parameter (or
+\code{hgd={host}} for a base URL \code{host}) naming the server, for editors that
+load the client page from somewhere else. The client uses it only when
+the page location does not reach a httpgd server. A \code{hgd} value given
+in \code{...} is kept.}
 
 \item{omit_token}{Should the security token be omitted from the URL.}
 
-\item{\\dots}{Other query parameters that will be appended to the URL.}
+\item{\\dots}{Other query parameters that will be appended to the URL.
+These override the \code{index} or \code{id} generated from \code{endpoint}.}
 }
 \value{
 URL.
 }
 \description{
-Generate URLs to the plot viewer or to plot SVGs.
+Generate URLs to the plot viewer or to rendered plots.
 This function will only work after starting a device with \code{\link[=hgd]{hgd()}}.
 }
 \details{
-Note: If the included client is used set \code{websockets=0} or
-\code{sidebar=0} to turn off WebSocket or plot history sidebar.
+For the bundled viewer, set \code{ws=0} (or \code{websockets=0}) to poll instead of
+using a WebSocket, or \code{sidebar=0} (or \code{history=0}) to hide the plot history
+sidebar.
+
+The client finds the server relative to the page it was loaded from, so it
+also works behind reverse proxies that serve it under a path prefix. See
+\code{vignette("b04_remote-access", package = "httpgd")}.
 }
 \examples{
-\dontrun{
-
+if (interactive()) {
 hgd()
+plot(1:10)
+plot(rnorm(100))
 my_url <- hgd_url()
-hgd_url(0)
-hgd_url(plot_id(), width = 800, height = 600)
+hgd_url(0) # last plot
+hgd_url(1, renderer = "png") # first plot
+hgd_url(unigd::ugd_id(), width = 800, height = 600)
 
 dev.off()
 }

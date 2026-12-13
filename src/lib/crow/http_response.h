@@ -186,6 +186,10 @@ namespace crow
             headers.clear();
             completed_ = false;
             file_info = static_file_info{};
+            deferred_token.reset();
+            // httpgd patch: a HEAD response must not empty the next one.
+            skip_body = false;
+            manual_length_header = false;
         }
 
         /// Return a "Temporary Redirect" response.
@@ -241,17 +245,35 @@ namespace crow
                 completed_ = true;
                 if (skip_body)
                 {
-                    set_header("Content-Length", std::to_string(body.size()));
+                    // httpgd patch: a static file has its length set already.
+                    if (!is_static_type())
+                        set_header("Content-Length", std::to_string(body.size()));
                     body = "";
                     manual_length_header = true;
                 }
                 if (complete_request_handler_)
                 {
-                    complete_request_handler_();
+                    // httpgd patch: the handler may hold the only reference
+                    // to the connection that owns this response, and the
+                    // connection resets it. Keep it alive until we are done.
+                    auto handler = complete_request_handler_;
+                    handler();
                     manual_length_header = false;
                     skip_body = false;
                 }
             }
+        }
+
+        /// httpgd patch: for a response that is never completed because its
+        /// server has stopped. Drops the handlers, which may hold the only
+        /// references to the connection that owns this response, so the
+        /// connection is freed (possibly with this response) on return.
+        void abandon()
+        {
+            auto handler = std::move(complete_request_handler_);
+            auto alive = std::move(is_alive_helper_);
+            complete_request_handler_ = nullptr;
+            is_alive_helper_ = nullptr;
         }
 
         /// Same as end() except it adds a body part right before ending.
@@ -321,6 +343,13 @@ namespace crow
     private:
         bool completed_{};
         std::function<void()> complete_request_handler_;
+
+    public:
+        /// httpgd patch: for a deferred response, released once the
+        /// connection has written it (or failed to).
+        std::shared_ptr<void> deferred_token;
+
+    private:
         std::function<bool()> is_alive_helper_;
         static_file_info file_info;
     };

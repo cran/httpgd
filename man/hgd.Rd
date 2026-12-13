@@ -17,35 +17,36 @@ hgd(
   pointsize = getOption("httpgd.pointsize", 12),
   system_fonts = getOption("httpgd.system_fonts", list()),
   user_fonts = getOption("httpgd.user_fonts", list()),
-  reset_par = getOption("httpgd.reset_par", FALSE)
+  reset_par = getOption("httpgd.reset_par", FALSE),
+  title = getOption("httpgd.title", "httpgd"),
+  web_fonts = getOption("httpgd.web_fonts", list())
 )
 }
 \arguments{
 \item{host}{Server hostname. Set to \code{"0.0.0.0"} to enable remote access.
-We recommend to \strong{only enable remote access in trusted networks}.
-The network security of httpgd has not yet been properly tested.}
+httpgd is a development tool. Listen on \code{"0.0.0.0"} only in trusted
+networks, and keep the token on.}
 
 \item{port}{Server port. If this is set to \code{0}, an open port
 will be assigned.}
 
-\item{cors}{Toggles Cross-Origin Resource Sharing (CORS) header.
-When set to \code{TRUE}, CORS header will be set to \code{"*"}.}
+\item{cors}{Cross-Origin Resource Sharing (CORS). When \code{TRUE}, the server
+sends \verb{Access-Control-Allow-Origin: *}; when \code{FALSE}, no CORS headers.}
 
-\item{token}{(Optional) security token. When set, all requests
-need to include a token to be allowed. (Either in a request header
-(\code{X-HTTPGD-TOKEN}) field or as a query parameter.)
-This parameter can be set to \code{TRUE} to generate a random 8 character
-alphanumeric token. A random token of the specified length is generated
-when it is set to a number. \code{FALSE} deactivates the token.}
+\item{token}{Security token. When set, every request except for the
+viewer's scripts, styles and icons must include it, as \code{X-HTTPGD-TOKEN}
+header or \code{token} query parameter. A string sets a fixed token, \code{TRUE}
+generates a random 16 character alphanumeric token, a number generates a
+random token of that length, and \code{FALSE} turns the token off.}
 
-\item{silent}{When set to \code{FALSE} no information will be printed to console.}
+\item{silent}{When set to \code{TRUE}, the viewer URL is not printed.}
 
 \item{width}{Initial plot width (pixels).}
 
 \item{height}{Initial plot height (pixels).}
 
-\item{zoom}{Initial plot zoom level (For example: 2 corresponds
-to 200\%, 0.5 would be 50\%.).}
+\item{zoom}{Initial plot zoom level (for example, 2 corresponds
+to 200\% and 0.5 to 50\%).}
 
 \item{bg}{Background color.}
 
@@ -58,7 +59,7 @@ are aliased to the family returned by
 \code{systemfonts::font_info()}.}
 
 \item{user_fonts}{Named list of fonts to be aliased with font files
-provided by the user rather than fonts properly installed on the
+provided by the user rather than fonts installed on the
 system. The aliases can be fonts from the fontquiver package,
 strings containing a path to a font file, or a list containing
 \code{name} and \code{file} elements with \code{name} indicating
@@ -68,23 +69,26 @@ font file.}
 \item{reset_par}{If set to \code{TRUE}, global graphics parameters will be saved
 on device start and reset every time the plots are cleared (see
 \code{\link[graphics:par]{graphics::par()}}).}
+
+\item{title}{Document title shown in the browser tab of connected web
+clients. Useful to tell multiple R processes apart. Can be changed later
+with \code{\link[=hgd_title]{hgd_title()}}.}
+
+\item{web_fonts}{Web fonts to use in the SVG output (\code{svg} and \code{svgz}, not
+the portable \code{svgp} and \code{svgzp}), so that clients do not need the fonts
+installed (see \code{\link[unigd:ugd]{unigd::ugd()}}). With web fonts, the web client shows
+the plot inline as portable SVG, with the fonts added to the page once.
+See the "Fonts" section of \code{vignette("b04_remote-access")}.}
 }
 \value{
 No return value, called to initialize graphics device.
 }
 \description{
-This function initializes a httpgd graphics device and
-starts a local webserver, that allows for access via HTTP and WebSockets.
-A link will be printed by which the web client can be accessed using
-a browser.
-}
-\details{
-All font settings and descriptions are adopted from the excellent
-'svglite' package.
+Opens a httpgd graphics device and starts its web server. Prints the URL
+of the plot viewer.
 }
 \examples{
-\dontrun{
-
+if (interactive()) {
 hgd() # Initialize graphics device and start server
 hgd_browse() # Or copy the displayed link in the browser
 
@@ -92,6 +96,6 @@ hgd_browse() # Or copy the displayed link in the browser
 x <- seq(0, 3 * pi, by = 0.1)
 plot(x, sin(x), type = "l")
 
-dev.off() # alternatively: hgd_close()
+dev.off()
 }
 }
